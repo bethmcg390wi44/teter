@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Dodge Game</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #222; /* Dark background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: sans-serif;
+            overflow: hidden; /* Prevents scrollbars */
+        }
+        canvas {
+            background-color: #000; /* Black game screen */
+            border: 2px solid #fff;
+            cursor: none; /* Hides the mouse cursor over the game */
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+    <script>
+        // 1. Setup the canvas
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 2. Game Variables
+        let player = { x: 180, y: 550, width: 30, height: 30, color: '#00FF00' }; // Green player
+        let enemies = [];
+        let score = 0;
+        let gameRunning = true;
+
+        // 3. Listen for Mouse Movement
+        canvas.addEventListener('mousemove', function(event) {
+            const rect = canvas.getBoundingClientRect();
+            // Move player to mouse position
+            player.x = event.clientX - rect.left - (player.width / 2);
+        });
+
+        // 4. Main Game Loop
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            // Clear the screen
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // A. UPDATE LOGIC -----------------------------
+            
+            // Spawn new enemies randomly (approx every 20 frames)
+            if (Math.random() < 0.05) {
+                enemies.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: -30, // Start above the screen
+                    speed: 3 + Math.random() * 3 // Random speed
+                });
+            }
+
+            // Move enemies and check collisions
+            for (let i = 0; i < enemies.length; i++) {
+                enemies[i].y += enemies[i].speed;
+
+                // Collision Detection (Rectangle overlapping)
+                if (
+                    player.x < enemies[i].x + 30 &&
+                    player.x + player.width > enemies[i].x &&
+                    player.y < enemies[i].y + 30 &&
+                    player.height + player.y > enemies[i].y
+                ) {
+                    gameRunning = false;
+                    alert("GAME OVER! Score: " + score);
+                    document.location.reload(); // Restart game
+                }
+            }
+
+            // Increase score
+            score++;
+
+            // B. DRAWING LOGIC -----------------------------
+
+            // Draw Player
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+
+            // Draw Enemies
+            ctx.fillStyle = 'red';
+            enemies.forEach(enemy => {
+                ctx.fillRect(enemy.x, enemy.y, 30, 30);
+            });
+
+            // Draw Score
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.fillText("Score: " + score, 10, 30);
+
+            // Repeat the loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        gameLoop();
+
+    </script>
+</body>
+</html>
